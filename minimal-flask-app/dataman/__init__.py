@@ -1,1 +1,1 @@
-"""Reusable rules and sample data for the DataMan prototype."""
+"""DataMan library: business logic and data boundary. No input() and no print() here."""
