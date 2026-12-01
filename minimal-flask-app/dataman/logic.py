@@ -22,6 +22,12 @@ class AnswerChecker:
             return None
         return len(attempts) + 1
 
+    def next_stored_problem(self):
+        """Return the next problem ID only after this problem is finished."""
+        if self.next_try_number() is not None:
+            return None
+        return self.store.get_problem(self.problem_id)["next_id"]
+
     def submit_answer(self, submitted_answer):
         """Record a whole-number answer and return the resulting action."""
         try_number = self.next_try_number()
