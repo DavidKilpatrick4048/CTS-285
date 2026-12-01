@@ -7,7 +7,9 @@ Run:  python -m flask --app app run --debug --host=0.0.0.0
 """
 from flask import Flask, render_template, request
 
-from dataman.logic import PracticeSession, Problem, curator_report
+from dataman.logic import (
+    MemoryBank, PracticeSession, Problem, SetFull, curator_report,
+)
 from dataman.store import JsonFileStore
 
 app = Flask(__name__)
@@ -48,8 +50,23 @@ def practice():
                            try_number=session.next_try(),
                            finished=session.is_finished(), message=msg)
 
-
 @app.route("/report")
 def report():
     rep = curator_report(STORE, SESSION, PROBLEM.id)
     return render_template("report.html", session_id=SESSION, rep=rep)
+
+@app.route("/bank", methods=["GET", "POST"])
+def bank():
+    memory_bank = MemoryBank(STORE, "set-1")
+    msg = None
+
+    if request.method == "POST":
+        pid = request.form.get("problem_id", "").strip()
+        try:
+            memory_bank.add_problem(pid)
+            msg = f"Added. Set holds {len(memory_bank.members())}."
+        except SetFull as err:
+            msg = f"Refused: {err}"
+
+    return render_template("bank.html", members=memory_bank.members(),
+                           message=msg)
