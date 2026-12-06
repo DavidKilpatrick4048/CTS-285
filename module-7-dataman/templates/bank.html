@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Bank{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Memory <em>Bank</em></h1><p>Type one equation per slot. Practice plays the saved problems in order.</p></div>
+<div class="work-layout">
+  <section class="panel" aria-labelledby="slots-title">
+    <div class="panel-heading"><h2 id="slots-title">Problem slots</h2><span class="counter">{{ count }} / {{ limit }} saved</span></div>
+    <form method="post" action="{{ url_for('bank') }}">
+      <input type="hidden" name="revision" value="{{ revision }}">
+      {% if notice %}<p class="notice error" role="alert">{{ notice }}{% if conflict %} <a href="{{ url_for('bank') }}">Reload saved bank</a>{% endif %}</p>{% endif %}
+      {% if errors %}<p class="notice error" role="alert">Check {{ 'the highlighted slot' if errors|length == 1 else 'the highlighted slots' }} and save again.</p>{% endif %}
+      <div class="slots">
+        {% for value in values %}{% set n = loop.index %}
+        <div class="slot">
+          <div class="slot-field{% if n in errors %} has-error{% endif %}">
+            <label for="slot-{{ n }}"><span aria-hidden="true">{{ '%02d'|format(n) }}</span><span class="sr-only">Problem {{ n }}</span></label>
+            <input id="slot-{{ n }}" name="equation" value="{{ value }}" maxlength="40" autocomplete="off" spellcheck="false" {% if n == 1 %}placeholder="e.g. 7 x 8"{% endif %} {% if n in errors %}aria-invalid="true" aria-describedby="error-{{ n }}"{% elif n in old_ids %}aria-describedby="legacy-{{ n }}"{% endif %}>
+          </div>
+          {% if n in errors %}<p class="field-error" id="error-{{ n }}">{{ errors[n] }}</p>{% elif n in old_ids %}<p class="slot-note" id="legacy-{{ n }}">Earlier ID {{ old_ids[n] }}. Enter its equation here.</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <p class="help">Leave unused slots blank. To remove a problem, clear its slot and save.</p>
+      <div class="actions"><button class="button primary" type="submit" {% if conflict %}disabled{% endif %}>Save bank</button><a class="text-link" href="{{ url_for('practice') }}">Open practice <span aria-hidden="true">→</span></a></div>
+    </form>
+  </section>
+  <aside class="side-note">
+    <img class="note-art learner-art" src="{{ url_for('static', filename='art/memory-bank.webp') }}" width="365" height="352" alt="An illustration from the manual of a learner holding DataMan.">
+    <div><h2>Entering equations</h2><p>Use two whole numbers and an operation. DataMan works out the answer.</p>
+    <div class="examples" aria-label="Example equations"><code>9 + 4</code><code>12 - 5</code><code>7 x 8</code><code>17 / 5</code></div>
+    <p>Changing the set starts a new round the next time you answer. Earlier results stay in Report.</p></div>
+  </aside>
+</div>
+{% endblock %}

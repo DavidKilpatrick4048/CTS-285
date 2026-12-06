@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Practice{% endblock %}
+{% block content %}
+{% set accepting_answer = row.label in ('not attempted', 'in progress') %}
+<div class="page-heading">
+  <h1>Practice</h1>
+  <p>{{ game.source }} <span class="sep">/</span> Round {{ game.number }}</p>
+</div>
+<div class="work-layout">
+  <section class="panel" aria-labelledby="question-title">
+    <div class="panel-heading">
+      <h2 id="question-title">Problem {{ number }} of {{ score.total }}</h2>
+      {% if accepting_answer %}
+        <span class="counter">Try {{ row.attempts|length + 1 }} of {{ max_tries }}</span>
+      {% endif %}
+    </div>
+    <div class="display">
+      <p>{{ row.problem.prompt }} <span>=</span>
+        {% if accepting_answer %}<span class="question-mark">?</span>{% else %}{{ row.problem.solution }}{% endif %}
+      </p>
+    </div>
+    {% if row.label in ('first-try success', 'second-try success') %}
+      <p class="feedback good" role="status"><strong>Correct!</strong> You got it on your {{ 'first' if row.label == 'first-try success' else 'second' }} try.</p>
+    {% elif row.label == 'two misses' %}
+      <p class="feedback retry" role="status"><strong>EEE</strong> The answer is {{ row.problem.solution }}.</p>
+    {% elif row.label == 'in progress' %}
+      <p class="feedback retry" role="status"><strong>EEE</strong> {{ row.attempts[-1].answer }} didn’t match. Give it one more try.</p>
+    {% endif %}
+    {% if accepting_answer %}
+      <form class="answer-form" method="post" action="{{ url_for('practice') }}">
+        <input type="hidden" name="round_id" value="{{ game.id }}">
+        <input type="hidden" name="number" value="{{ number }}">
+        <input type="hidden" name="try_number" value="{{ row.attempts|length + 1 }}">
+        <label for="answer">Your answer</label>
+        {% if '÷' in row.problem.prompt %}
+          <p class="help" id="division-hint">Enter the whole-number quotient. DataMan will show any remainder.</p>
+        {% endif %}
+        <div class="answer-line">
+          <input id="answer" name="answer" type="text" maxlength="42" autocomplete="off" required
+                 {% if row.problem.answer >= 0 %}inputmode="numeric"{% endif %}
+                 {% if '÷' in row.problem.prompt %}aria-describedby="division-hint"{% endif %}>
+          <button class="button primary" type="submit">Check answer</button>
+        </div>
+      </form>
+    {% elif score.next %}
+      <a class="button primary" href="{{ url_for('practice') }}">GO to next problem <span aria-hidden="true">→</span></a>
+    {% else %}
+      <p class="round-score"><strong>Round complete.</strong> {{ score.correct }} correct out of {{ score.tried }} {{ 'problem' if score.tried == 1 else 'problems' }} tried.</p>
+      <div class="actions">
+        <a class="button primary" href="{{ url_for('report', round=game.number) }}">View report</a>
+        <form method="post" action="{{ url_for('practice_again') }}">
+          <input type="hidden" name="round_id" value="{{ game.id }}">
+          <button class="text-link" type="submit">Practice again <span aria-hidden="true">↻</span></button>
+        </form>
+      </div>
+    {% endif %}
+  </section>
+  <aside class="side-note">
+    <h2>Your set</h2>
+    {% if game.source == 'Starter problem' %}
+      <p>Try the starter problem, or <a href="{{ url_for('bank') }}">enter your own in the Bank</a>.</p>
+    {% endif %}
+    <ol class="set-list">
+      {% for entry in score.rows %}
+        <li {% if loop.index == number %}aria-current="step"{% endif %}>
+          <span class="index">{{ '%02d'|format(loop.index) }}</span>
+          <span class="set-prompt">{{ entry.problem.prompt }}</span>
+          <span class="set-status">
+            {% if entry.label in ('first-try success', 'second-try success') %}Correct
+            {% elif entry.label == 'two misses' %}Reviewed
+            {% elif loop.index == score.next %}Up now
+            {% else %}Waiting{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ol>
+  </aside>
+</div>
+{% endblock %}

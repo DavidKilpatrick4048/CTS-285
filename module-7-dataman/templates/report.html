@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Report{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>Report</h1>
+  {% if game %}
+    <p>{{ game.source }} <span class="sep">/</span> Round {{ game.number }}</p>
+  {% else %}
+    <p>Your scores and answers appear here as you practice.</p>
+  {% endif %}
+</div>
+{% if game %}
+  {% if history|length > 1 %}
+    <form class="round-picker" method="get" action="{{ url_for('report') }}">
+      <label for="round">Practice round</label>
+      <select id="round" name="round">
+        {% for item in history|reverse %}
+          <option value="{{ item.number }}" {% if item.number == game.number %}selected{% endif %}>
+            Round {{ item.number }} · {{ item.source }}
+          </option>
+        {% endfor %}
+      </select>
+      <button class="small-button" type="submit">Show round</button>
+    </form>
+  {% endif %}
+  <div class="metrics{% if score.next is none %} with-light{% endif %}" aria-label="Round totals">
+    <div><span>Problems correct</span><strong>{{ score.correct }}</strong></div>
+    <div><span>Problems tried</span><strong>{{ score.tried }} <small>/ {{ score.total }}</small></strong></div>
+    <div><span>Answers entered</span><strong>{{ score.attempt_count }}</strong></div>
+    {% if score.next is none %}
+      <img class="result-light" src="{{ url_for('static', filename='art/score-light.webp') }}"
+           alt="" width="342" height="280">
+    {% endif %}
+  </div>
+  <section class="panel" aria-labelledby="attempt-title">
+    <div class="panel-heading">
+      <h2 id="attempt-title">Attempt history</h2>
+      <span class="counter">{{ 'Round complete' if score.next is none else 'Round in progress' }}</span>
+    </div>
+    <table class="report-table">
+      <caption class="sr-only">Submitted answers and outcomes by problem</caption>
+      <thead><tr><th scope="col">Problem</th><th scope="col">Answers</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        {% for row in score.rows %}
+          <tr>
+            <th scope="row">
+              <span class="index">{{ '%02d'|format(loop.index) }}</span><span>{{ row.problem.prompt }}</span>
+            </th>
+            <td>
+              {% for attempt in row.attempts %}
+                <div class="attempt">Try {{ attempt.try }} · <b>{{ attempt.answer }}</b>
+                  <span class="attempt-verdict">({{ 'correct' if attempt.correct else 'wrong' }})</span>
+                </div>
+              {% else %}
+                <span class="muted">—</span>
+              {% endfor %}
+            </td>
+            <td class="result">{{ row.label|capitalize }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% else %}
+  <section class="empty-report panel">
+    <div>
+      <h2>No attempts yet</h2>
+      <p>Answer a problem in Practice to see your first result.</p>
+      <a class="button primary" href="{{ url_for('practice') }}">Open practice <span aria-hidden="true">→</span></a>
+    </div>
+    <img class="score-art" width="342" height="280" src="{{ url_for('static', filename='art/score-light.webp') }}"
+         alt="The manual’s score light on a small stage.">
+  </section>
+{% endif %}
+{% endblock %}

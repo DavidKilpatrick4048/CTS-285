@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="home-panel" aria-labelledby="home-title">
+  <div class="home-menu">
+    <p class="eyebrow home-label"><span aria-hidden="true"></span>Main menu</p>
+    <h1 id="home-title">The Answer<br><em>Checker</em></h1>
+    <p class="home-intro">{% if count %}Your bank holds {{ count }} {{ 'problem' if count == 1 else 'problems' }}. Open Practice to work through your set, or check your results in Report.{% else %}Try 7 × 8 in Practice, or enter up to ten math problems of your own in the Bank.{% endif %}</p>
+    <nav class="menu-keys" aria-label="DataMan activities">
+      <a class="menu-key key-go" href="{{ url_for('practice') }}">Practice</a>
+      <a class="menu-key" href="{{ url_for('report') }}">Report</a>
+      <a class="menu-key" href="{{ url_for('bank') }}">Bank</a>
+      <form method="post" action="{{ url_for('quit_app') }}"><button class="menu-key" type="submit">Quit</button></form>
+    </nav>
+  </div>
+  <figure class="home-art"><img src="{{ url_for('static', filename='art/dataman-in-orbit.webp') }}" width="852" height="812" alt="The original DataMan calculator flying above Earth among planets and math symbols."></figure>
+</section>
+{% endblock %}
